@@ -25,6 +25,13 @@ else:
     print("警告: 日本語フォントが見つかりませんでした。文字化けする可能性があります。")
 
 
+# 表示設定
+st.set_page_config(
+    page_title="気温ヒートマップ",
+    page_icon="🌡️",
+    layout="wide"
+)
+
 ##
 ## CSVファイルを読み込む(場所ごとの気温データ)
 ##
@@ -103,9 +110,6 @@ def main() -> None:
 
     # 場所をラジオボタンで選択
 
-    # タイトル（選択された気温に合わせて変化）
-    st.title(f"1日の{temp}のヒートマップ")
-
     col_left, col_center, col_right = st.columns([1, 1, 1])
 
     with col_left, st.container(border=True):
@@ -130,6 +134,9 @@ def main() -> None:
             index=1,
             horizontal=True,
         )
+
+    # タイトル（選択された気温に合わせて変化）
+    st.title(f"🌡️ 1日の{temp}のヒートマップ")
 
     # ヒートマップを描画
     plt = show_heatmap(place, show_type, temp)
