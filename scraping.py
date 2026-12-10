@@ -27,7 +27,7 @@ url_dic = {
 def str2float(weather_data):
     try:
         return float(weather_data)
-    except:
+    except:  # noqa: E722
         return np.nan
 
 

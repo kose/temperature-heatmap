@@ -2,28 +2,27 @@
 
 import os
 
+import matplotlib.font_manager as fm
 import matplotlib.pyplot as plt
 import pandas as pd
 import seaborn as sns
 import streamlit as st
 
-# 日本語フォントの設定
-# macOS環境を想定し、Hiragino Sansを優先
-try:
-    import matplotlib.font_manager as fm
+from scraping import url_dic
 
-    fm.findfont("Hiragino Sans")
+# 日本語フォントの設定（優先順位順）
+available_fonts = {f.name for f in fm.fontManager.ttflist}
+preferred_fonts = ["Hiragino Sans", "Meiryo", "MS Gothic"]
+
+selected_font = next(
+    (font for font in preferred_fonts if font in available_fonts), None
+)
+
+if selected_font is not None:
     plt.rcParams["font.family"] = "sans-serif"
-    plt.rcParams["font.sans-serif"] = ["Hiragino Sans"]
-except Exception:
-    try:
-        fm.findfont("Meiryo")
-        plt.rcParams["font.family"] = "sans-serif"
-        plt.rcParams["font.sans-serif"] = ["Meiryo", "MS Gothic"]
-    except Exception:
-        print(
-            "警告: 日本語フォントが見つかりませんでした。文字化けする可能性があります。"
-        )
+    plt.rcParams["font.sans-serif"] = [selected_font]
+else:
+    print("警告: 日本語フォントが見つかりませんでした。文字化けする可能性があります。")
 
 
 ##
@@ -82,12 +81,7 @@ def show_heatmap(place: str, show_type: str, temp: str = "平均気温"):
         vmax=max_value,
     )
 
-    # データの範囲
-    first_year = int(df["年月日"].str[:4].min())
-    last_year = int(df["年月日"].str[:4].max())
-
     # y軸のラベルは、10年ごとに表示 FIXME: y軸メモリがずれる
-    # plt.yticks(ticks=range(0, last_year - first_year, 10), labels=[str(year) for year in range(first_year, last_year, 10)])
     plt.ylabel("年")
 
     # X軸のラベルは、月ごとに表示
@@ -108,7 +102,9 @@ def main() -> None:
     st.set_page_config(layout="wide")
 
     # 場所をラジオボタンで選択
-    from scraping import url_dic
+
+    # タイトル（選択された気温に合わせて変化）
+    st.title(f"1日の{temp}のヒートマップ")
 
     col_left, col_center, col_right = st.columns([1, 1, 1])
 
@@ -135,9 +131,6 @@ def main() -> None:
             horizontal=True,
         )
 
-    # タイトル（選択された気温に合わせて変化）
-    st.title(f"1日の{temp}のヒートマップ")
-
     # ヒートマップを描画
     plt = show_heatmap(place, show_type, temp)
 
@@ -152,4 +145,3 @@ if __name__ == "__main__":
 # indent-tabs-mode: nil
 # truncate-lines: t
 # End:
-    
