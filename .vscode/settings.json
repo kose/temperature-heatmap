@@ -1,0 +1,23 @@
+{
+    "[python]": {
+        "editor.formatOnSave": true,
+        // Pythonファイルを保存する際に自動でフォーマットします。
+
+        "editor.codeActionsOnSave": {
+            "source.fixAll": "explicit",
+            "source.organizeImports": "explicit"
+        },
+        // Pythonファイルを保存するときに、すべての問題を修正し、インポートを整理します。
+
+        "editor.defaultFormatter": "charliermarsh.ruff"
+        // PythonコードのデフォルトフォーマッターとしてRuffを使用します。
+    },
+
+    "[markdown]": {
+        "editor.defaultFormatter": "vscode.markdown-language-features",
+        // VS Code標準のMarkdownフォーマッターを使用します。
+
+        "editor.formatOnSave": true
+        // Markdownファイルを保存するときに自動でフォーマットします。
+    }
+}
