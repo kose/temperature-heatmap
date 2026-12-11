@@ -26,25 +26,19 @@ else:
     print("警告: 日本語フォントが見つかりませんでした。文字化けする可能性があります。")
 
 
-# 表示設定
+# %% 表示設定
 st.set_page_config(page_title="気温ヒートマップ", page_icon="🌡️", layout="wide")
 
 
-##
-## CSVファイルを読み込む(場所ごとの気温データ)
-##
+# %%CSVファイルを読み込む(場所ごとの気温データ)
 @st.cache_data()
 def read_temperature(place: str) -> pd.DataFrame:
     resource_dir = "csv"
-    # resource_dir にあるファイルをリスト化
     files = os.listdir(resource_dir)
-    # ファイル名のリストから weather_*.csv ファイルのみを抽出
     csv_files = [
         file for file in files if file.startswith(f"{place}") and file.endswith(".csv")
     ]
-    # ソートする
     csv_files.sort()
-    # csv ファイルを読み込みこみ、ひとつのデータフレームに結合
     df = pd.concat(
         [pd.read_csv(f"{resource_dir}/{file}") for file in csv_files], ignore_index=True
     )
@@ -52,9 +46,7 @@ def read_temperature(place: str) -> pd.DataFrame:
     return df
 
 
-##
-## ヒートマップを描画（グラフをキャッシュ）
-##
+# %% ヒートマップを描画（グラフをキャッシュ）
 @st.cache_data()
 def show_heatmap(place: str, show_type: str, temp: str = "平均気温") -> Figure:
     df = read_temperature(place)
@@ -66,6 +58,14 @@ def show_heatmap(place: str, show_type: str, temp: str = "平均気温") -> Figu
     if show_type == "5度刻み":
         df[temp] = df[temp].apply(lambda x: 5 * round(x / 5, 0))
 
+    # ピボットテーブルの作成 (行: 年, 列: 月日 MM-DD)
+    pivot_df = df.pivot_table(
+        index=df["年月日"].str[:4],
+        columns=df["年月日"].str[5:],
+        values=temp,
+        aggfunc="mean",
+    )
+
     # ヒートマップの描画
     fig, ax = plt.subplots(figsize=(20, 10))
     colormap = "turbo"
@@ -73,32 +73,36 @@ def show_heatmap(place: str, show_type: str, temp: str = "平均気温") -> Figu
     max_value = 35
 
     sns.heatmap(
-        df.pivot_table(
-            index=df["年月日"].str[:4],
-            columns=df["年月日"].str[5:],
-            values=temp,
-            aggfunc="mean",
-        ),
+        pivot_df,
         cmap=colormap,
         vmin=min_value,
         vmax=max_value,
         ax=ax,
     )
 
-    # y軸のラベルは、10年ごとに表示 FIXME: y軸メモリがずれる
     ax.set_ylabel("年")
 
-    # X軸のラベルは、月ごとに表示
-    ax.set_xticks(ticks=list(range(12)))
-    ax.set_xticklabels(["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"])
+    # X軸の目盛を各月の中央位置に設定し「1月〜12月」と表示
+    tick_positions = []
+    month_labels = []
+    for m in range(1, 13):
+        m_str = f"{m:02d}-"
+        cols_m = [
+            i for i, col in enumerate(pivot_df.columns) if str(col).startswith(m_str)
+        ]
+        if cols_m:
+            pos = (cols_m[0] + cols_m[-1]) / 2 + 0.5
+            tick_positions.append(pos)
+            month_labels.append(f"{m}月")
+
+    ax.set_xticks(tick_positions)
+    ax.set_xticklabels(month_labels, rotation=0)
     ax.set_xlabel("月")
 
     return fig
 
 
-##
-## メインの処理 (streamlit)
-##
+# %% メインの処理
 def main() -> None:
 
     # サイドバーにコントロールを配置
@@ -121,6 +125,7 @@ def main() -> None:
     st.pyplot(fig, width="stretch")
 
 
+# %%
 if __name__ == "__main__":
     main()
 
