@@ -50,8 +50,7 @@ def read_temperature(place: str) -> pd.DataFrame:
     df = pd.concat(
         [pd.read_csv(f"{resource_dir}/{file}") for file in csv_files], ignore_index=True
     )
-    # nanを含む行を削除 （抜けはないので必要ないみたい）
-    # df = df.dropna()
+
     return df
 
 
@@ -105,35 +104,12 @@ def show_heatmap(place: str, show_type: str, temp: str = "平均気温"):
 ## メインの処理 (streamlit)
 ##
 def main() -> None:
-    # ページ全体のレイアウトを設定
-    st.set_page_config(layout="wide")
 
-    # 場所をラジオボタンで選択
-
-    col_left, col_center, col_right = st.columns([1, 1, 1])
-
-    with col_left, st.container(border=True):
-        place = st.radio(
-            "場所を選択してください", url_dic.keys(), index=2, horizontal=True
-        )
-
-    with col_center, st.container(border=True):
-        # 気温の種類を選択（平均気温 / 最高気温）
-        temp = st.radio(
-            "気温の種類を選択してください",
-            ["平均気温", "最高気温"],
-            index=0,
-            horizontal=True,
-        )
-
-    with col_right, st.container(border=True):
-        # 表示方法を選択
-        show_type = st.radio(
-            "表示方法を選択してください",
-            ["通常ヒートマップ", "5度刻み"],
-            index=1,
-            horizontal=True,
-        )
+    # サイドバーにコントロールを配置
+    st.sidebar.header('設定')
+    place = st.sidebar.radio('場所を選択してください', list(url_dic.keys()), index=2)
+    temp = st.sidebar.radio('気温の種類を選択してください', ['平均気温', '最高気温'], index=0)
+    show_type = st.sidebar.radio('表示方法を選択してください', ['通常ヒートマップ', '5度刻み'], index=1)
 
     # タイトル（選択された気温に合わせて変化）
     st.title(f"🌡️ 1日の{temp}のヒートマップ")
