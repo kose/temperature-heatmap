@@ -12,7 +12,7 @@ from bs4 import BeautifulSoup
 ## https://www.jma.go.jp/jma/menu/menureport.html
 ##
 url_dic = {
-    "札幌": [44, 47662],
+    "札幌": [14, 47412],
     "山形": [35, 47588],
     "東京": [44, 47662],
     "横浜": [46, 47670],
