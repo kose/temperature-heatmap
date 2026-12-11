@@ -7,6 +7,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import seaborn as sns
 import streamlit as st
+from matplotlib.figure import Figure
 
 from scraping import url_dic
 
@@ -26,11 +27,8 @@ else:
 
 
 # 表示設定
-st.set_page_config(
-    page_title="気温ヒートマップ",
-    page_icon="🌡️",
-    layout="wide"
-)
+st.set_page_config(page_title="気温ヒートマップ", page_icon="🌡️", layout="wide")
+
 
 ##
 ## CSVファイルを読み込む(場所ごとの気温データ)
@@ -55,9 +53,10 @@ def read_temperature(place: str) -> pd.DataFrame:
 
 
 ##
-## ヒートマップを描画
+## ヒートマップを描画（グラフをキャッシュ）
 ##
-def show_heatmap(place: str, show_type: str, temp: str = "平均気温"):
+@st.cache_data()
+def show_heatmap(place: str, show_type: str, temp: str = "平均気温") -> Figure:
     df = read_temperature(place)
 
     # 選択された気温（'平均気温' または '最高気温'）の列を取り出す
@@ -68,9 +67,7 @@ def show_heatmap(place: str, show_type: str, temp: str = "平均気温"):
         df[temp] = df[temp].apply(lambda x: 5 * round(x / 5, 0))
 
     # ヒートマップの描画
-    plt.figure(figsize=(20, 10))
-    # cmapの値は、https://matplotlib.org/stable/tutorials/colors/colormaps.html から選択
-    # colormap = 'jet'
+    fig, ax = plt.subplots(figsize=(20, 10))
     colormap = "turbo"
     min_value = -10
     max_value = 35
@@ -85,19 +82,18 @@ def show_heatmap(place: str, show_type: str, temp: str = "平均気温"):
         cmap=colormap,
         vmin=min_value,
         vmax=max_value,
+        ax=ax,
     )
 
     # y軸のラベルは、10年ごとに表示 FIXME: y軸メモリがずれる
-    plt.ylabel("年")
+    ax.set_ylabel("年")
 
     # X軸のラベルは、月ごとに表示
-    plt.xticks(
-        ticks=range(12),
-        labels=["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
-    )
-    plt.xlabel("月")
+    ax.set_xticks(ticks=list(range(12)))
+    ax.set_xticklabels(["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"])
+    ax.set_xlabel("月")
 
-    return plt
+    return fig
 
 
 ##
@@ -106,19 +102,23 @@ def show_heatmap(place: str, show_type: str, temp: str = "平均気温"):
 def main() -> None:
 
     # サイドバーにコントロールを配置
-    st.sidebar.header('設定')
-    place = st.sidebar.radio('場所を選択してください', list(url_dic.keys()), index=2)
-    temp = st.sidebar.radio('気温の種類を選択してください', ['平均気温', '最高気温'], index=0)
-    show_type = st.sidebar.radio('表示方法を選択してください', ['通常ヒートマップ', '5度刻み'], index=1)
+    st.sidebar.header("設定")
+    place = st.sidebar.radio("場所を選択してください", list(url_dic.keys()), index=2)
+    temp = st.sidebar.radio(
+        "気温の種類を選択してください", ["平均気温", "最高気温"], index=0
+    )
+    show_type = st.sidebar.radio(
+        "表示方法を選択してください", ["通常ヒートマップ", "5度刻み"], index=1
+    )
 
     # タイトル（選択された気温に合わせて変化）
     st.title(f"🌡️ 1日の{temp}のヒートマップ")
 
     # ヒートマップを描画
-    plt = show_heatmap(place, show_type, temp)
+    fig = show_heatmap(place, show_type, temp)
 
     # グラフを表示
-    st.pyplot(plt, width="stretch")
+    st.pyplot(fig, width="stretch")
 
 
 if __name__ == "__main__":
