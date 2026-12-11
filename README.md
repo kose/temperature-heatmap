@@ -11,9 +11,9 @@
 ## do
 
 ```
-python scraping.py
+uv run scraping.py
 
-streamlit run streamlit_chart.py
+uv run streamlit run streamlit_chart.py
 ```
 
 ## 気象庁データベース
